@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WU Singapore — Interactive Prototype</title>
+<style>
+/* ── RESET ── */
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:-apple-system,'Helvetica Neue','Segoe UI',Arial,sans-serif;background:#0d0d0d;color:#fff;-webkit-font-smoothing:antialiased;display:flex;flex-direction:column;align-items:center;min-height:100vh;padding:28px 20px 40px;gap:0}
+
+/* ── TOP BAR ── */
+.topbar{width:100%;max-width:900px;display:flex;align-items:center;justify-content:space-between;margin-bottom:28px;flex-shrink:0}
+.brand{color:#FFCC00;font-size:14px;font-weight:900;letter-spacing:2.5px}
+.tabs{display:flex;gap:4px;background:#1a1a1a;border-radius:10px;padding:4px}
+.tab{padding:7px 20px;border-radius:7px;font-size:11px;font-weight:700;letter-spacing:.5px;cursor:pointer;border:none;background:transparent;color:#555;transition:all .2s}
+.tab.active{background:#FFCC00;color:#000}
+
+/* ── STAGE ── */
+.stage{display:flex;flex-direction:column;align-items:center;gap:20px;width:100%;max-width:340px;flex:1}
+
+/* ── PHONE VIEWPORT ── */
+.phone-viewport{width:300px;overflow:hidden;position:relative}
+.screen-track{display:flex;transition:transform .28s cubic-bezier(.4,0,.2,1);will-change:transform}
+.screen-slide{flex-shrink:0;width:300px;display:flex;justify-content:center}
+
+/* ── PHONE FRAME ── */
+.phone{width:295px;height:620px;background:#fff;border:2.5px solid #2a2a2a;border-radius:40px;display:flex;flex-direction:column;overflow:hidden;position:relative;cursor:pointer;user-select:none}
+.phone:active{transform:scale(.995)}
+.notch{width:86px;height:17px;background:#111;border-radius:0 0 12px 12px;align-self:center;flex-shrink:0;margin-bottom:11px}
+.sc{flex:1;min-height:0;padding:0 19px 13px;display:flex;flex-direction:column;overflow:hidden}
+
+/* ── BOTTOM NAV ── */
+.bnav{flex-shrink:0;height:54px;border-top:1.5px solid #ebebeb;display:flex;background:#fff}
+.bn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.bn-ico{font-size:13px;color:#ddd;line-height:1}
+.bn-lbl{font-size:7px;color:#ddd;font-weight:500}
+.bn.active .bn-ico,.bn.active .bn-lbl{color:#FFCC00;font-weight:700}
+.bn.spend .bn-lbl{font-size:7.5px;font-weight:600}
+
+/* ── PHONE TYPOGRAPHY ── */
+.t-hero{font-size:18px;font-weight:800;color:#111;line-height:1.25}
+.t-head{font-size:14px;font-weight:700;color:#111;line-height:1.3}
+.t-body{font-size:10px;color:#333;line-height:1.4}
+.t-sub{font-size:9.5px;color:#888;line-height:1.45}
+.t-label{font-size:9px;font-weight:600;color:#666}
+.t-micro{font-size:8px;color:#aaa;line-height:1.45}
+
+/* ── PHONE PRIMITIVES ── */
+.wu-logo{width:42px;height:24px;background:#FFCC00;border-radius:4px;display:flex;align-items:center;justify-content:center;color:#000;font-size:10px;font-weight:900;letter-spacing:1px;flex-shrink:0}
+.field{border:1.5px solid #ddd;border-radius:7px;padding:8px 10px;font-size:10px;color:#333;width:100%}
+.field.on{border-color:#FFCC00;border-width:2px}
+.btn-p{background:#FFCC00;color:#000;border-radius:9px;padding:11px 14px;font-size:12px;font-weight:800;text-align:center;width:100%;flex-shrink:0}
+.btn-s{background:#fff;color:#111;border:1.5px solid #222;border-radius:9px;padding:10px 14px;font-size:11px;font-weight:600;text-align:center;width:100%;flex-shrink:0}
+.card{border:1.5px solid #e0e0e0;border-radius:9px;padding:10px;flex-shrink:0}
+.card-sel{border:2px solid #FFCC00;border-radius:9px;padding:10px;flex-shrink:0}
+.badge{font-size:6.5px;font-weight:800;letter-spacing:.5px;background:#FFCC00;color:#000;padding:2px 6px;border-radius:3px;flex-shrink:0}
+.divider{height:1px;background:#ebebeb;flex-shrink:0}
+.rb{display:flex;align-items:center;justify-content:space-between}
+.rc{display:flex;align-items:center}
+.pbar{display:flex;gap:3px;align-items:center}
+.pstep{height:3px;width:28px;border-radius:2px;flex-shrink:0}
+.pstep.done{background:#FFCC00}.pstep.todo{background:#e8e8e8}
+.flag{width:20px;height:20px;border-radius:50%;background:#eee;border:1.5px solid #ccc;display:flex;align-items:center;justify-content:center;font-size:6.5px;font-weight:700;color:#666;flex-shrink:0}
+.dd{display:flex;align-items:center;gap:5px;border:1.5px solid #ddd;border-radius:7px;padding:7px 9px;cursor:pointer;font-size:10px;color:#333}
+.dd-arr{font-size:8px;color:#bbb;margin-left:auto;flex-shrink:0}
+.avatar{width:30px;height:30px;border-radius:50%;border:2px solid #FFCC00;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#555;flex-shrink:0}
+.recv-ico{width:34px;height:34px;border-radius:50%;background:#f0f0f0;border:1.5px solid #ddd;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:#666;flex-shrink:0}
+.add-ico{width:34px;height:34px;border-radius:50%;border:1.5px dashed #bbb;display:flex;align-items:center;justify-content:center;font-size:18px;color:#bbb;flex-shrink:0}
+.sum-row{display:flex;justify-content:space-between;align-items:center;padding:4px 0;flex-shrink:0}
+.sum-row+.sum-row{border-top:1px solid #f0f0f0}
+.sum-row.total{border-top:1.5px solid #222!important;padding-top:6px}
+.overlay{position:absolute;bottom:0;left:0;right:0;background:#fff;border:2.5px solid #FFCC00;border-bottom:none;border-radius:20px 20px 0 0;z-index:20;height:256px;display:flex;flex-direction:column}
+.ov-top{padding:12px 18px 0;display:flex;flex-direction:column;flex-shrink:0}
+.ov-handle{width:32px;height:4px;background:#e0e0e0;border-radius:2px;margin:0 auto 10px}
+.ov-body{flex:1;padding:0 18px 16px;display:flex;flex-direction:column;overflow:hidden}
+.dim{opacity:.25;pointer-events:none}
+.sp12{height:12px;flex-shrink:0}
+.progress-fill{height:100%;background:#FFCC00;border-radius:2px}
+
+/* ── BOTTOM CONTROLS ── */
+.controls{display:flex;align-items:center;gap:20px;flex-shrink:0}
+.nav-btn{width:40px;height:40px;border-radius:50%;border:1.5px solid #333;background:transparent;color:#fff;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;flex-shrink:0}
+.nav-btn:hover{border-color:#FFCC00;color:#FFCC00}
+.nav-btn:disabled{opacity:.2;cursor:default;border-color:#333;color:#555}
+.dots{display:flex;gap:7px;align-items:center}
+.dot{width:7px;height:7px;border-radius:50%;background:#333;transition:all .2s;cursor:pointer}
+.dot.active{background:#FFCC00;width:22px;border-radius:4px}
+.screen-counter{font-size:11px;color:#444;font-weight:600;letter-spacing:.5px;min-width:36px;text-align:center}
+
+/* ── END CARD ── */
+.end-card{position:absolute;inset:0;background:#fff;border-radius:38px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;z-index:50;opacity:0;pointer-events:none;transition:opacity .25s}
+.end-card.visible{opacity:1;pointer-events:all}
+.end-card .ew{font-size:32px;margin-bottom:14px}
+.end-card .et{font-size:15px;font-weight:800;color:#111;margin-bottom:6px;text-align:center}
+.end-card .es{font-size:10px;color:#888;text-align:center;margin-bottom:20px}
+.end-card .switch-btn{background:#FFCC00;color:#000;border:none;border-radius:9px;padding:12px 20px;font-size:12px;font-weight:800;cursor:pointer;width:100%}
+.end-card .restart-btn{background:transparent;color:#888;border:none;font-size:10px;cursor:pointer;margin-top:10px;text-decoration:underline}
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="brand">WU</div>
+  <div class="tabs">
+    <button class="tab active" onclick="switchFlow('onboarding')">Onboarding</button>
+    <button class="tab" onclick="switchFlow('transaction')">Transaction</button>
+  </div>
+</div>
+
+<!-- STAGE -->
+<div class="stage">
+
+  <!-- PHONE VIEWPORT -->
+  <div class="phone-viewport" id="viewport">
+
+    <!-- ── ONBOARDING TRACK ── -->
+    <div class="screen-track" id="track-onboarding">
+
+      <!-- O1: SPLASH -->
+      <div class="screen-slide">
+        <div class="phone" onclick="advance()">
+          <div class="notch"></div>
+          <div class="sc">
+            <div class="rb" style="margin-bottom:16px">
+              <div class="wu-logo">WU</div>
+              <div style="border:1.5px solid #ddd;border-radius:5px;padding:4px 8px;font-size:9px;color:#555;cursor:pointer">EN ▾</div>
+            </div>
+            <div style="height:72px;flex-shrink:0;border:1.5px dashed #ddd;border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:12px">
+              <span class="t-micro">[ Illustration ]</span>
+            </div>
+            <div style="border:1.5px solid #222;border-radius:10px;padding:12px 13px;flex-shrink:0;margin-bottom:7px">
+              <div class="rc" style="gap:8px;margin-bottom:4px">
+                <div style="width:20px;height:20px;border:1.5px solid #666;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;flex-shrink:0">⊙</div>
+                <div style="font-size:11px;font-weight:700;color:#111">Send to 200+ countries</div>
+              </div>
+              <div class="t-sub" style="padding-left:28px">Fast, reliable transfers from Singapore</div>
+            </div>
+            <div style="display:flex;justify-content:center;align-items:center;gap:5px;margin-bottom:14px;flex-shrink:0">
+              <div style="width:14px;height:3px;background:#FFCC00;border-radius:2px"></div>
+              <div style="width:4px;height:3px;background:#ddd;border-radius:2px"></div>
+              <div style="width:4px;height:3px;background:#ddd;border-radius:2px"></div>
+            </div>
+            <div class="btn-p" style="margin-bottom:8px">Register</div>
+            <div class="btn-s" style="margin-bottom:8px">Log In</div>
+            <div style="text-align:center;flex-shrink:0;margin-bottom:auto">
+              <span class="t-sub">Not ready? </span>
+              <span style="font-size:9px;color:#111;font-weight:600;text-decoration:underline">Explore rates first →</span>
+            </div>
+            <div style="border:1px solid #ebebeb;border-radius:7px;padding:6px 9px;background:#fafafa;flex-shrink:0;margin-top:10px">
+              <div class="t-micro" style="color:#888;line-height:1.5">🍪 Essential cookies pre-selected. <span style="color:#555;text-decoration:underline">Manage</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- O2: CREATE ACCOUNT -->
+      <div class="screen-slide">
+        <div class="phone" onclick="advance()">
+          <div class="notch"></div>
+          <div class="sc">
+            <div class="rb" style="margin-bottom:8px">
+              <span style="font-size:16px;color:#ccc">←</span>
+              <div class="pbar"><div class="pstep done"></div><div class="pstep todo"></div><div class="pstep todo"></div></div>
+              <span class="t-micro">1 of 3</span>
+            </div>
+            <div class="t-head" style="margin-bottom:2px">Create account</div>
+            <div class="t-sub" style="margin-bottom:12px">Register to start sending money.</div>
+            <div style="display:flex;gap:6px;margin-bottom:9px;flex-shrink:0">
+              <div style="flex:1"><div class="t-label" style="margin-bottom:3px;font-size:8px">First name</div><div class="field" style="padding:7px 9px;font-size:9.5px">Ankit</div></div>
+              <div style="flex:1"><div class="t-label" style="margin-bottom:3px;font-size:8px">Last name</div><div class="field" style="padding:7px 9px;font-size:9.5px">Rathore</div></div>
+            </div>
+            <div style="margin-bottom:9px;flex-shrink:0">
+              <div class="t-label" style="margin-bottom:3px;font-size:8px">Mobile number</div>
+              <div style="display:flex;gap:5px">
+                <div style="flex-shrink:0;border:1.5px solid #ddd;border-radius:7px;padding:7px 8px;font-size:10px;color:#333;min-width:44px;text-align:center">+65</div>
+                <div class="field on" style="flex:1;padding:7px 9px;font-size:9.5px">9123 4567</div>
+              </div>
+            </div>
+            <div style="margin-bottom:9px;flex-shrink:0">
+              <div class="t-label" style="margin-bottom:3px;font-size:8px">Email address</div>
+              <div class="field" style="padding:7px 9px;font-size:9.5px">ankit@email.com</div>
+            </div>
+            <div style="margin-bottom:9px;flex-shrink:0">
+              <div class="rb" style="margin-bottom:3px">
+                <div class="t-label" style="font-size:8px">OTP</div>
+                <div class="t-micro" style="font-size:7px">Sent to +65 9123 4567</div>
+              </div>
+              <div style="display:flex;gap:5px">
+                <div class="field on" style="flex:1;letter-spacing:8px;font-weight:700;font-size:13px;color:#111;padding:7px 9px">••••</div>
+                <div style="flex-shrink:0;border:1.5px solid #ddd;border-radius:7px;padding:7px 10px;font-size:8px;color:#555">Resend</div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;border:1.5px solid #ddd;border-radius:7px;padding:9px 10px;margin-bottom:9px;flex-shrink:0">
+              <div>
+                <div style="font-size:10px;font-weight:600;color:#111">Enable Face ID</div>
+                <div class="t-micro" style="font-size:7px">Quick login next time</div>
+              </div>
+              <div style="width:32px;height:18px;background:#FFCC00;border-radius:9px;position:relative;flex-shrink:0"><div style="width:14px;height:14px;background:#fff;border-radius:50%;position:absolute;top:2px;right:2px"></div></div>
+            </div>
+            <div class="btn-p" style="font-size:11px;padding:10px">Continue</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- O3: VERIFY IDENTITY -->
+      <div class="screen-slide">
+        <div class="phone" onclick="advance()">
+          <div class="notch"></div>
+          <div class="sc">
+            <div class="rb" style="margin-bottom:8px">
+              <span style="font-size:16px;color:#ccc">←</span>
+              <div class="pbar"><div class="pstep done"></div><div class="pstep done"></div><div class="pstep todo"></div></div>
+              <span class="t-micro">2 of 3</span>
+            </div>
+            <div class="t-head" style="margin-bottom:3px">Verify your identity</div>
+            <div class="t-sub" style="margin-bottom:16px">Required to send money. You can explore rates without verifying.</div>
+            <div class="card-sel" style="margin-bottom:8px">
+              <div class="rb" style="margin-bottom:4px">
+                <div style="font-size:12px;font-weight:700;color:#111">Singpass / MyInfo</div>
+                <div class="badge">RECOMMENDED</div>
+              </div>
+              <div class="t-body" style="margin-bottom:3px">Auto-fills your details securely</div>
+              <div class="t-micro">⏱ ~1 min · No manual entry needed</div>
+            </div>
+            <div class="card" style="margin-bottom:16px">
+              <div style="font-size:11px;font-weight:600;color:#111;margin-bottom:3px">Manual verification</div>
+              <div class="t-body" style="margin-bottom:3px">Enter your details manually</div>
+              <div class="t-micro">⏱ ~3 min · Have your NRIC / FIN ready</div>
+            </div>
+            <div class="divider"></div>
+            <div class="sp12"></div>
+            <div style="text-align:center;flex-shrink:0">
+              <span class="t-sub">Not ready? </span>
+              <span style="font-size:10px;color:#111;font-weight:600;text-decoration:underline">Explore rates first →</span>
+            </div>
+            <div style="flex:1"></div>
+            <div style="background:#fafafa;border-radius:7px;padding:8px 10px;flex-shrink:0">
+              <div class="t-micro" style="line-height:1.5;color:#999">🔒 MAS regulations require identity verification to transfer funds.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- O4: ALL SET -->
+      <div class="screen-slide">
+        <div class="phone" onclick="advance()">
+          <div class="notch"></div>
+          <div class="sc" style="align-items:center;justify-content:center;text-align:center">
+            <div style="width:64px;height:64px;border-radius:50%;background:#FFCC00;display:flex;align-items:center;justify-content:center;margin:0 auto 18px;flex-shrink:0">
+              <span style="font-size:28px;color:#000;line-height:1;font-weight:800">✓</span>
+            </div>
+            <div class="t-hero" style="margin-bottom:5px">You're all set,<br>Ankit!</div>
+            <div class="t-sub" style="margin-bottom:22px">Identity verified. Ready to send.</div>
+            <div style="border:1.5px dashed #ddd;border-radius:10px;padding:13px 12px;width:100%;margin-bottom:24px;text-align:left;flex-shrink:0">
+              <div style="font-size:10px;font-weight:700;color:#111;margin-bottom:4px">🎉 Introductory offer</div>
+              <div class="t-sub" style="color:#555;line-height:1.5">Send to <strong style="color:#111">30+ currencies</strong> with <strong style="color:#111">SGD 0 fees</strong> on your first transfer.</div>
+            </div>
+            <div class="btn-p" style="width:100%;margin-bottom:10px">Start Sending</div>
+            <div style="font-size:9px;color:#aaa;text-decoration:underline;flex-shrink:0">Explore rates instead</div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /track-onboarding -->
+
+    <!-- ── TRANSACTION TRACK ── -->
+    <div class="screen-track" id="track-transaction" style="display:none">
+
+      <!-- T1: HOME -->
+      <div class="screen-slide">
+        <div class="phone" onclick="advance()">
+          <div class="notch"></div>
+          <div class="sc">
+            <div class="rb" style="margin-bottom:10px">
+              <div>
+                <div style="font-size:8px;color:#aaa;margin-bottom:1px">Welcome back</div>
+                <div style="font-size:13px;font-weight:700;color:#111">Ankit</div>
+              </div>
+              <div class="avatar">AR</div>
+            </div>
+            <div style="background:#fafafa;border-left:3px solid #ccc;border-radius:0 5px 5px 0;padding:6px 9px;flex-shrink:0;margin-bottom:10px">
+              <div class="t-micro" style="color:#666;line-height:1.5;font-size:7.5px">⚠ WU will never ask you to transfer money to avoid fraud. <span style="text-decoration:underline">Learn more</span></div>
+            </div>
+            <div class="card" style="padding:11px;margin-bottom:10px">
+              <div class="rb" style="margin-bottom:8px">
+                <div class="t-micro" style="text-transform:uppercase;letter-spacing:1px;color:#aaa;font-size:7.5px">Live Exchange Rate</div>
+                <div style="position:relative">
+                  <div style="width:20px;height:20px;border:1.5px solid #ddd;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px">🔔</div>
+                  <div style="position:absolute;top:-1px;right:-1px;width:6px;height:6px;background:#FFCC00;border-radius:50%;border:1px solid #fff"></div>
+                </div>
+              </div>
+              <div class="rb" style="margin-bottom:8px">
+                <div style="display:flex;align-items:center;gap:5px">
+                  <div class="flag">SG</div>
+                  <div><div style="font-size:10px;font-weight:700;color:#111">SGD</div><div class="t-micro" style="font-size:7px">Singapore</div></div>
+                </div>
+                <div style="font-size:14px;color:#ccc">→</div>
+                <div style="display:flex;align-items:center;gap:5px">
+                  <div class="flag">PH</div>
+                  <div style="text-align:right"><div style="font-size:10px;font-weight:700;color:#111">PHP</div><div class="t-micro" style="font-size:7px">Philippines</div></div>
+                </div>
+              </div>
+              <div style="font-size:17px;font-weight:800;color:#111;margin-bottom:2px">1 SGD = 42.31 PHP</div>
+              <div class="t-micro" style="margin-bottom:5px;font-size:7px">Updated 2 min ago</div>
+              <div style="padding:5px 9px;background:#fffde6;border:1px solid #ffe082;border-radius:6px;display:flex;align-items:center;gap:6px;margin-bottom:6px;flex-shrink:0">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                <div style="font-size:7.5px;color:#333;font-weight:600;flex:1">Rate trending up — good time to send</div>
+                <div style="font-size:7.5px;font-weight:800;color:#111;white-space:nowrap">Send →</div>
+              </div>
+              <div style="border-top:1px solid #f0f0f0;padding-top:6px">
+                <div class="t-micro" style="margin-bottom:4px;color:#aaa;font-size:7px">Last 5 days</div>
+                <svg width="100%" height="26" viewBox="0 0 200 26" preserveAspectRatio="none" style="display:block"><polyline points="0,22 40,17 80,14 120,19 160,11 200,9" fill="none" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="200" cy="9" r="2.5" fill="#FFCC00"/></svg>
+                <div style="display:flex;justify-content:space-between;margin-top:2px"><div class="t-micro" style="font-size:6px">28 Mar</div><div class="t-micro" style="font-size:6px">29</div><div class="t-micro" style="font-size:6px">30</div><div class="t-micro" style="font-size:6px">31</div><div class="t-micro" style="font-size:6px;font-weight:700;color:#111">1 Apr</div></div>
+              </div>
+            </div>
+            <div class="rb" style="margin-bottom:8px;flex-shrink:0">
+              <div class="t-label" style="font-size:8px">Favourites</div>
+              <div style="font-size:8px;color:#888;text-decoration:underline">Manage</div>
+            </div>
+            <div style="display:flex;align-items:flex-start;gap:12px;flex-shrink:0">
+              <div style="display:flex;flex-direction:column;align-items:center;gap:4px"><div class="recv-ico">MG</div><div class="t-micro" style="font-size:7px">Maria</div></div>
+              <div style="display:flex;flex-direction:column;align-items:center;gap:4px"><div class="recv-ico">JD</div><div class="t-micro" style="font-size:7px">Juan</div></div>
+              <div style="display:flex;flex-direction:column;align-items:center;gap:4px"><div class="recv-ico">RL</div><div class="t-micro" style="font-size:7px">Rosa</div></div>
+              <div style="display:flex;flex-direction:column;align-items:center;gap:4px"><div class="add-ico" style="width:34px;height:34px;font-size:16px">+</div><div class="t-micro" style="color:#bbb;font-size:7px">Add</div></div>
+            </div>
+          </div>
+          <div class="bnav">
+            <div class="bn active"><div class="bn-ico">⌂</div><div class="bn-lbl">Home</div></div>
+            <div class="bn"><div class="bn-ico">≡</div><div class="bn-lbl">Transactions</div></div>
+            <div class="bn spend"><div class="bn-ico">↗</div><div class="bn-lbl">Send</div></div>
+            <div class="bn"><div class="bn-ico">◎</div><div class="bn-lbl">Track</div></div>
+            <div class="bn"><div class="bn-ico">⊕</div><div class="bn-lbl">Locate</div></div>
+            <div class="bn"><div class="bn-ico">···</div><div class="bn-lbl">More</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- T2: SEND -->
+      <div class="screen-slide">
+        <div class="phone" onclick="advance()">
+          <div class="notch"></div>
+          <div class="sc">
+            <div class="rc" style="gap:8px;margin-bottom:10px">
+              <span style="font-size:16px;color:#ccc">←</span>
+              <div class="t-head" style="font-size:13px">Send Money</div>
+            </div>
+            <div style="font-size:7.5px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#aaa;margin-bottom:4px;flex-shrink:0">You Send</div>
+            <div class="card" style="margin-bottom:3px;padding:9px">
+              <div class="rb" style="margin-bottom:7px">
+                <div class="dd" style="width:90px;padding:6px 8px;font-size:9px"><div class="flag">SG</div><span style="font-weight:700">SGD</span><div class="dd-arr">▾</div></div>
+                <div style="flex:1;margin-left:6px"><div class="field on" style="font-size:16px;font-weight:700;text-align:right;padding:6px 10px">1,000</div></div>
+              </div>
+              <div>
+                <div class="t-micro" style="margin-bottom:3px;font-size:7px">Payment method</div>
+                <div class="rb">
+                  <div class="dd" style="flex:1;padding:6px 8px;font-size:9px"><span>Bank Transfer</span><div class="dd-arr">▾</div></div>
+                  <div style="margin-left:6px;font-size:9px;color:#888;white-space:nowrap">Fee: <strong style="color:#111">SGD 0</strong></div>
+                </div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:5px;padding:5px 0;flex-shrink:0">
+              <div style="flex:1;height:1px;background:#e8e8e8"></div>
+              <div style="font-size:8px;color:#888;white-space:nowrap;padding:0 5px">1 SGD = 42.31 PHP</div>
+              <div style="flex:1;height:1px;background:#e8e8e8"></div>
+            </div>
+            <div style="font-size:7.5px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#aaa;margin-bottom:4px;flex-shrink:0">They Receive</div>
+            <div class="card" style="margin-bottom:8px;padding:9px">
+              <div class="rb" style="margin-bottom:7px">
+                <div class="dd" style="width:90px;padding:6px 8px;font-size:9px"><div class="flag">PH</div><span style="font-weight:700">PHP</span><div class="dd-arr">▾</div></div>
+                <div style="flex:1;margin-left:6px"><div class="field" style="font-size:16px;font-weight:700;text-align:right;padding:6px 10px;color:#555;background:#fafafa">42,310</div></div>
+              </div>
+              <div>
+                <div class="t-micro" style="margin-bottom:3px;font-size:7px">Delivery method</div>
+                <div class="dd" style="width:100%;padding:6px 8px;font-size:9px"><span>Bank Deposit</span><div class="dd-arr">▾</div></div>
+              </div>
+            </div>
+            <div style="background:#fafafa;border:1.5px solid #ebebeb;border-radius:8px;padding:8px 10px;flex-shrink:0;margin-bottom:8px">
+              <div class="sum-row"><div class="t-micro" style="font-size:7.5px">Amount</div><div class="t-micro" style="color:#555;font-size:7.5px">1000 SGD</div></div>
+              <div class="sum-row"><div class="t-micro" style="font-size:7.5px">Transfer fee</div><div class="t-micro" style="color:#555;font-size:7.5px">SGD 5.00</div></div>
+              <div class="sum-row"><div class="t-micro" style="font-size:7.5px">Discount (promo)</div><div class="t-micro" style="color:#555;font-size:7.5px">− SGD 5.00</div></div>
+              <div class="sum-row total"><div class="t-label" style="color:#111;font-size:8px">Total you pay</div><div style="font-size:12px;font-weight:700;color:#111">SGD 1000.00</div></div>
+            </div>
+            <div class="btn-p" style="font-size:11px;padding:10px">Continue</div>
+          </div>
+          <div class="bnav">
+            <div class="bn"><div class="bn-ico">⌂</div><div class="bn-lbl">Home</div></div>
+            <div class="bn"><div class="bn-ico">≡</div><div class="bn-lbl">Transactions</div></div>
+            <div class="bn spend active"><div class="bn-ico">↗</div><div class="bn-lbl">Send</div></div>
+            <div class="bn"><div class="bn-ico">◎</div><div class="bn-lbl">Track</div></div>
+            <div class="bn"><div class="bn-ico">⊕</div><div class="bn-lbl">Locate</div></div>
+            <div class="bn"><div class="bn-ico">···</div><div class="bn-lbl">More</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- T3: REVIEW & PAY -->
+      <div class="screen-slide">
+        <div class="phone" onclick="advance()">
+          <div class="notch"></div>
+          <div class="sc dim">
+            <div class="rc" style="gap:8px;margin-bottom:10px">
+              <span style="font-size:16px;color:#ccc">←</span>
+              <div class="t-head" style="font-size:13px">Review &amp; Pay</div>
+            </div>
+            <div style="background:#fafafa;border:1.5px solid #ebebeb;border-radius:8px;padding:10px 11px;flex-shrink:0;margin-bottom:8px">
+              <div class="rb" style="margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid #ebebeb">
+                <div><div class="t-micro" style="margin-bottom:1px;font-size:7px">You send</div><div style="font-size:14px;font-weight:700;color:#111">SGD 1,000</div></div>
+                <div style="font-size:16px;color:#ccc">→</div>
+                <div style="text-align:right"><div class="t-micro" style="margin-bottom:1px;font-size:7px">They receive</div><div style="font-size:14px;font-weight:700;color:#111">PHP 42,310</div></div>
+              </div>
+              <div class="sum-row"><div class="t-micro" style="font-size:7.5px">Transfer fee</div><div class="t-micro" style="color:#555;font-size:7.5px">SGD 5.00</div></div>
+              <div class="sum-row"><div class="t-micro" style="font-size:7.5px">Discount</div><div class="t-micro" style="color:#555;font-size:7.5px">− SGD 5.00</div></div>
+              <div class="sum-row total"><div class="t-label" style="font-size:8px">Total</div><div style="font-size:11px;font-weight:700;color:#111">SGD 1000.00</div></div>
+            </div>
+          </div>
+          <div class="bnav dim">
+            <div class="bn"><div class="bn-ico">⌂</div><div class="bn-lbl">Home</div></div>
+            <div class="bn"><div class="bn-ico">≡</div><div class="bn-lbl">Transactions</div></div>
+            <div class="bn spend active"><div class="bn-ico">↗</div><div class="bn-lbl">Send</div></div>
+            <div class="bn"><div class="bn-ico">◎</div><div class="bn-lbl">Track</div></div>
+            <div class="bn"><div class="bn-ico">⊕</div><div class="bn-lbl">Locate</div></div>
+            <div class="bn"><div class="bn-ico">···</div><div class="bn-lbl">More</div></div>
+          </div>
+          <div class="overlay">
+            <div class="ov-top">
+              <div class="ov-handle"></div>
+              <div class="rb" style="margin-bottom:8px">
+                <div style="width:24px;height:24px;border:1.5px solid #ddd;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;color:#aaa;flex-shrink:0">✕</div>
+                <div style="font-size:12px;font-weight:700;color:#111">Before you send</div>
+                <div style="width:24px"></div>
+              </div>
+            </div>
+            <div class="ov-body">
+              <div class="t-sub" style="margin-bottom:10px;color:#666;line-height:1.5;font-size:9px">Confirm you haven't been asked to send this money by someone online.</div>
+              <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:10px;flex-shrink:0">
+                <div style="display:flex;align-items:flex-start;gap:7px"><div style="width:14px;height:14px;border:1.5px solid #ccc;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:8px;flex-shrink:0;margin-top:1px">✓</div><div class="t-sub" style="font-size:8.5px">I am sending to someone I know personally</div></div>
+                <div style="display:flex;align-items:flex-start;gap:7px"><div style="width:14px;height:14px;border:1.5px solid #ccc;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:8px;flex-shrink:0;margin-top:1px">✓</div><div class="t-sub" style="font-size:8.5px">I have not been pressured to make this transfer</div></div>
+                <div style="display:flex;align-items:flex-start;gap:7px"><div style="width:14px;height:14px;border:1.5px solid #ccc;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:8px;flex-shrink:0;margin-top:1px">✓</div><div class="t-sub" style="font-size:8.5px">This transfer is from my own funds</div></div>
+              </div>
+              <div class="t-micro" style="margin-bottom:10px;color:#bbb;flex-shrink:0;font-size:7px">This notice will auto-dismiss after a few seconds.</div>
+              <div class="btn-p" style="font-size:11px;padding:10px">Send SGD 1000.00</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- T4: SENT ✓ -->
+      <div class="screen-slide">
+        <div class="phone" onclick="advance()">
+          <div class="notch"></div>
+          <div class="sc">
+            <div style="display:flex;flex-direction:column;align-items:center;padding-top:16px;padding-bottom:12px;flex-shrink:0">
+              <div style="width:50px;height:50px;background:#FFCC00;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;color:#000;margin-bottom:10px;font-weight:800;flex-shrink:0">✓</div>
+              <div style="font-size:16px;font-weight:800;color:#111;margin-bottom:2px">Money Sent!</div>
+              <div style="font-size:8px;color:#888;text-align:center">Estimated arrival: within 2–5 minutes</div>
+            </div>
+            <div class="card" style="padding:10px 12px;margin-bottom:10px">
+              <div class="rb" style="margin-bottom:7px;padding-bottom:7px;border-bottom:1px solid #f0f0f0">
+                <div style="text-align:center;flex:1"><div class="t-micro" style="font-size:7px;margin-bottom:1px">You sent</div><div style="font-size:13px;font-weight:800;color:#111">SGD 1,000</div></div>
+                <div style="font-size:16px;color:#ccc;padding:0 6px">→</div>
+                <div style="text-align:center;flex:1"><div class="t-micro" style="font-size:7px;margin-bottom:1px">They receive</div><div style="font-size:13px;font-weight:800;color:#111">PHP 42,310</div></div>
+              </div>
+              <div class="rb"><div style="font-size:8px;color:#888">To: Maria Garcia</div><div style="font-size:8px;color:#888">Bank Deposit · BDO</div></div>
+            </div>
+            <div style="font-size:7.5px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#aaa;margin-bottom:5px;flex-shrink:0">Tracking Number (MTCN)</div>
+            <div style="background:#fafafa;border:1.5px solid #e0e0e0;border-radius:8px;padding:9px 12px;display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-shrink:0">
+              <div style="font-size:13px;font-weight:800;color:#111;letter-spacing:2px;flex:1">4872-1923-55</div>
+              <div style="padding:4px 9px;background:#FFCC00;border-radius:5px;display:flex;align-items:center;gap:4px;flex-shrink:0">
+                <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <div style="font-size:8px;font-weight:800;color:#000">Copy</div>
+              </div>
+            </div>
+            <div style="border:1.5px solid #111;border-radius:9px;padding:10px 14px;display:flex;align-items:center;justify-content:center;gap:7px;margin-bottom:8px;flex-shrink:0">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+              <div style="font-size:10.5px;font-weight:700;color:#111">Share tracking link with receiver</div>
+            </div>
+            <div style="text-align:center;font-size:9.5px;color:#bbb;text-decoration:underline;flex-shrink:0">Back to Home</div>
+          </div>
+          <div class="bnav">
+            <div class="bn"><div class="bn-ico">⌂</div><div class="bn-lbl">Home</div></div>
+            <div class="bn"><div class="bn-ico">≡</div><div class="bn-lbl">Transactions</div></div>
+            <div class="bn spend active"><div class="bn-ico">↗</div><div class="bn-lbl">Send</div></div>
+            <div class="bn"><div class="bn-ico">◎</div><div class="bn-lbl">Track</div></div>
+            <div class="bn"><div class="bn-ico">⊕</div><div class="bn-lbl">Locate</div></div>
+            <div class="bn"><div class="bn-ico">···</div><div class="bn-lbl">More</div></div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /track-transaction -->
+
+  </div><!-- /viewport -->
+
+  <!-- CONTROLS -->
+  <div class="controls">
+    <button class="nav-btn" id="btn-prev" onclick="prev()" disabled>←</button>
+    <div class="dots" id="dots"></div>
+    <button class="nav-btn" id="btn-next" onclick="advance()">→</button>
+  </div>
+  <div class="screen-counter" id="counter">1 / 4</div>
+
+</div><!-- /stage -->
+
+<script>
+const flows = {
+  onboarding: { total: 4, current: 0 },
+  transaction: { total: 4, current: 0 }
+};
+let activeFlow = 'onboarding';
+
+function buildDots(flow) {
+  const container = document.getElementById('dots');
+  container.innerHTML = '';
+  for (let i = 0; i < flows[flow].total; i++) {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i === flows[flow].current ? ' active' : '');
+    d.onclick = () => goTo(i);
+    container.appendChild(d);
+  }
+}
+
+function updateUI() {
+  const { current, total } = flows[activeFlow];
+  // slide the track
+  document.getElementById('track-' + activeFlow).style.transform =
+    `translateX(-${current * 300}px)`;
+  // dots
+  document.querySelectorAll('.dot').forEach((d, i) => {
+    d.className = 'dot' + (i === current ? ' active' : '');
+  });
+  // counter
+  document.getElementById('counter').textContent = `${current + 1} / ${total}`;
+  // buttons
+  document.getElementById('btn-prev').disabled = current === 0;
+  document.getElementById('btn-next').disabled = current === total - 1;
+}
+
+function advance() {
+  const f = flows[activeFlow];
+  if (f.current < f.total - 1) {
+    f.current++;
+    updateUI();
+  }
+}
+
+function prev() {
+  const f = flows[activeFlow];
+  if (f.current > 0) {
+    f.current--;
+    updateUI();
+  }
+}
+
+function goTo(i) {
+  flows[activeFlow].current = i;
+  updateUI();
+}
+
+function switchFlow(flow) {
+  activeFlow = flow;
+  // swap tracks
+  document.getElementById('track-onboarding').style.display =
+    flow === 'onboarding' ? 'flex' : 'none';
+  document.getElementById('track-transaction').style.display =
+    flow === 'transaction' ? 'flex' : 'none';
+  // update tabs
+  document.querySelectorAll('.tab').forEach(t => {
+    t.className = 'tab' + (t.getAttribute('onclick').includes(flow) ? ' active' : '');
+  });
+  buildDots(flow);
+  updateUI();
+}
+
+// keyboard nav
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === ' ') advance();
+  if (e.key === 'ArrowLeft') prev();
+  if (e.key === '1') switchFlow('onboarding');
+  if (e.key === '2') switchFlow('transaction');
+});
+
+// swipe support
+let touchStartX = 0;
+document.getElementById('viewport').addEventListener('touchstart', e => {
+  touchStartX = e.touches[0].clientX;
+}, { passive: true });
+document.getElementById('viewport').addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].clientX - touchStartX;
+  if (Math.abs(dx) > 40) dx < 0 ? advance() : prev();
+}, { passive: true });
+
+// init
+buildDots('onboarding');
+updateUI();
+</script>
+</body>
+</html>
